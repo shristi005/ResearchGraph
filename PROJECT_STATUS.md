@@ -1,31 +1,100 @@
-# Project status (honest)
-Authoring sandbox: no network (Groq, Gemini, Supabase, npm, PyPI all unreachable), no pip, no FastAPI/SQLAlchemy/PyMuPDF/httpx, no browser, no Vercel/Render, no benchmark PDFs. Work was therefore done as code + SQL + docs, tested only where stdlib allowed.
 
-## Verified (actually executed)
+# ResearchGraph — Project Status
+
+ResearchGraph is an ongoing project. This document describes the current implementation, testing status, known limitations, and planned improvements.
+
+## 1. Implemented
+
+The following components and functionality have been added to the codebase:
+
+- React and Vite frontend.
+- Python and FastAPI backend.
+- Supabase authentication integration.
+- PostgreSQL database integration and SQL migration.
+- PDF upload, storage, and processing components.
+- AI provider integrations for Groq and Gemini.
+- Embedding generation and similarity-based retrieval components.
+- Interactive research graph functionality.
+- Research Mentor and paper-related question-answering components.
+- Backend configuration, API routes, and environment variable templates.
+- Automated tests and scripts for provider checks, benchmarking, and migration.
+
+**Note:** Implementation does not necessarily mean that a feature has been tested against a live service or verified end to end.
+
+## 2. Verified
+
+The following checks were actually executed in the available development environment:
+
 | Check | Result |
 |---|---|
-| `python -m compileall backend scripts` (syntax of all Python) | pass |
-| `python -m unittest tests.test_ai_layer` — 26 tests: real provider-client HTTP code vs a stand-in server; feature routing, 429/5xx/401/404/400/malformed handling, both-down, retry limits, cooldown, local quota guard, identical fallback payload, no-key behaviour, no secrets in errors, embeddings (768-d, normalised, 429), HS256/remote token verification + cache, retrieval picking | 26/26 pass |
-| `scripts/live_check.py` against the stand-in server (script logic only) | 16/17; the one failure is semantic ranking, which a hash stand-in cannot do |
-| `scripts/migrate_sqlite_to_supabase.py` dry run on a synthetic SQLite file | pass |
-These are **simulated**; they are not evidence that real Groq/Gemini behave identically.
+| Python syntax compilation | Passed |
+| AI layer unit tests | 26/26 passed |
+| AI provider handling with a simulated HTTP server | Passed in unit tests |
+| Live-check script with a simulated server | 16/17 passed |
+| SQLite-to-Supabase migration dry run using synthetic data | Passed |
 
-## Implemented but NOT executed (needs your machine)
-- Groq + Gemini clients, router, quota guard (live behaviour unverified); model ids/limits unverified.
-- Embedding providers (gemini, local fastembed); retrieval quality unmeasured; similarity threshold must be re-tuned.
-- SQLAlchemy per-user scoping (`do_orm_execute` + `with_loader_criteria`, owner stamping), Postgres engine, pgvector insert/search SQL, Storage service, JWT dependency, all route changes. **Highest risk:** the automatic scoping and pgvector SQL were never run. Run `pytest tests/test_isolation.py` and the two-account test before real use.
-- SQL migration (tables, vector(768), HNSW, RLS, bucket + storage policies, `match_chunks`, profile trigger) — never executed on Postgres.
-- Frontend: login/signup/forgot/reset pages, auth context, token interceptor, protected routes, sign-out block, blob PDF open, AI banner. Not built (`npm install` blocked): run `npm run build` and look at it.
-- Updated legacy tests (`test_services.py`, `test_upload.py`, `e2e.py`) were edited, not run.
+The simulated provider tests validate application logic and error handling. They do not establish that real Groq or Gemini services work correctly.
 
-## NOT done
-- Phase 2 quality work: no new PDF-extraction improvements (merged words/reading order, Docling/OCR not evaluated), no clustering changes, no changes to `gap_service`, no mentor retrieval changes beyond user/paper/model filtering and tests. These need the six benchmark PDFs and live models; they were **not** in the ZIP (`sample_papers/` holds 7 synthetic fake-news/medical PDFs, which are not a substitute).
-- Provider benchmark, six-paper clustering, 7 Mentor tests, two-user test, visual regression/screenshots, deployment: scripts and checklists are provided (`docs/LIVE_TESTS.md`); no results exist.
-- Not deployed. Nothing was deleted; no data migrated; Ollama code and `fake_ollama.py` were removed (replaced by `tests/fake_ai_server.py`).
+## 3. Not Yet Verified
 
-## UI changes (all minimal)
-Added auth pages in the existing style; sidebar gains email + "Sign out" below the nav; banner text says AI instead of Ollama; one subtitle on My Papers says "let AI read them" instead of "local model". Layouts, colours and components otherwise untouched.
+The following areas still require testing in an environment with the necessary dependencies, credentials, and external services.
 
-## Files changed/added
-Backend: `config.py`, `main.py`, `auth.py`, `auth_tokens.py`, `ai/*` (new), `database/session.py`, `models/*`, `services/{ai_client,storage_service,chunk_service,embedding_service,llm_service,cache_service,reprocess,…}`, `routes/*`; removed `services/ollama_client.py`. Frontend: `api.js`, `supabase.js`, `auth/AuthContext.jsx`, `pages/Auth.jsx`, `App.jsx`, `main.jsx`, `PaperAnalysis.jsx`, `Papers.jsx` (one sentence), `package.json`, `vercel.json`. Root: `supabase/migrations/0001_researchgraph.sql`, `render.yaml`, `scripts/*`, `docs/*`, `SETUP.md`, `.env.example` files.
-New dependency: `psycopg[binary]` (backend), `@supabase/supabase-js` (frontend); optional `fastembed`. Env vars: `backend/.env.example`.
+### AI integrations
+- Real Groq and Gemini API requests.
+- Model availability and provider-specific rate limits.
+- Embedding quality and retrieval accuracy.
+- AI fallback behaviour with live providers.
+
+### Database and authentication
+- Supabase SQL migration execution.
+- PostgreSQL and pgvector operations.
+- Row-level security and Storage policies.
+- User-level data isolation.
+- Authentication and token handling against a live Supabase project.
+
+### Frontend and application
+- Frontend dependency installation and production build.
+- Complete authentication flow.
+- PDF upload and analysis against live backend services.
+- Research graph and Research Mentor end-to-end behaviour.
+
+### Testing and deployment
+- Two-user isolation tests.
+- Real-provider benchmarks.
+- Six-paper clustering and retrieval benchmarks.
+- Visual regression testing.
+- Render and Vercel deployment.
+
+The repository includes scripts and instructions for several of these checks. Their presence should not be interpreted as completed test results.
+
+## 4. Current Limitations
+
+- Groq and Gemini integrations require API credentials before live use.
+- The current setup has not been fully verified against real external providers.
+- The previous Cloudflare tunnel used for demonstrations is no longer active.
+- A permanent public demo is not currently available.
+- Guest access without registration is not yet available as a public application feature.
+- A dedicated landing page is still planned.
+
+## 5. Planned Improvements
+
+- [ ] Add a landing page introducing ResearchGraph.
+- [ ] Explore guest access without mandatory registration.
+- [ ] Review authentication, data isolation, and file access controls.
+- [ ] Configure and verify hosted AI providers.
+- [ ] Improve application testing and reliability.
+- [ ] Set up a stable public deployment and demo.
+
+## 6. Development Notes
+
+Claude Code was used as an AI coding assistant during development.
+
+The project has gone through multiple implementation and experimentation stages. Earlier local Ollama experimentation was part of the development process, but the Ollama implementation was removed from the current codebase.
+
+Development, integration, testing, and documentation are ongoing.
+
+---
+
+**Status:** Work in progress.
+
+This document reflects the available implementation and testing information. Features and integrations should be considered fully verified only after the corresponding tests have been executed successfully.
