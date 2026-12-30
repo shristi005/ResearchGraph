@@ -43,7 +43,7 @@ const msg = (e) => (e?.message?.includes("Invalid login") ? "Email or password i
 export function Login() {
   const { signIn, session } = useAuth();
   const nav = useNavigate();
-  const from = useLocation().state?.from || "/";
+  const from = useLocation().state?.from || "/dashboard";
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   if (session) return <Navigate to={from} replace />;
@@ -71,7 +71,7 @@ export function Signup() {
   const { signUp, session } = useAuth();
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [sent, setSent] = useState(false);
-  if (session) return <Navigate to="/" replace />;
+  if (session) return <Navigate to="/dashboard" replace />;
   const submit = async (e) => {
     e.preventDefault(); setError("");
     if (password.length < 8) return setError("Use at least 8 characters for your password.");
@@ -134,7 +134,7 @@ export function ResetPassword() {
     setBusy(true);
     const { error } = await updatePassword(password);
     setBusy(false);
-    if (error) setError(msg(error)); else nav("/", { replace: true });
+    if (error) setError(msg(error)); else nav("/dashboard", { replace: true });
   };
   return (
     <Shell title="Choose a new password" subtitle="almost done">
